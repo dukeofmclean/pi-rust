@@ -29,7 +29,7 @@ pi/
 |------------|-----------|--------|
 | `@earendil-works/pi-ai` | `pi-ai` | **SSE streaming** for Anthropic Messages, OpenAI Chat Completions, Google Generative AI. Retry with `Retry-After`. Cancellation token. Custom headers. OpenAI-compatible passthrough (OpenRouter, Groq, etc.). |
 | `@earendil-works/pi-agent-core` | `pi-agent` | Streaming `run_agent` loop with per-tool permission gate, typed `AgentError`, `#[instrument]` spans. Builtin tools: `read`, `write`, `edit`, `bash`, `ls`, `grep`, `glob`, `web_fetch`, `todo`. |
-| `@earendil-works/pi-coding-agent` | `pi-coding-agent` | `pi` CLI: print mode (`-p`), interactive REPL with streaming render, **session persistence** + `--resume`, **AGENTS.md / CLAUDE.md loader**, slash commands (`/help /reset /model /tools /cost /sessions /resume /session`), interactive permission prompts (`--yolo` to skip). `pi sessions list/show/delete` subcommand. |
+| `@earendil-works/pi-coding-agent` | `pi-coding-agent` | `pi` CLI: print mode (`-p`), full-screen TUI with streaming render (line REPL via `--repl`), **session persistence** + `--resume`, **AGENTS.md / CLAUDE.md loader**, slash commands (`/help /reset /model /tools /cost /sessions /resume /session`), interactive permission prompts (`--yolo` to skip). `pi sessions list/show/delete` subcommand. |
 | `@earendil-works/pi-tui` | — | Not ported (TS terminal renderer). |
 | `@earendil-works/pi-web-ui` | — | Not ported (browser components). |
 

@@ -18,8 +18,11 @@ cargo install pi-coding-agent
 export ANTHROPIC_API_KEY=sk-ant-...
 # or: OPENAI_API_KEY=..., GOOGLE_API_KEY=..., GEMINI_API_KEY=...
 
-# Interactive REPL
+# Interactive TUI (default)
 pi
+
+# Legacy line REPL (no alternate screen)
+pi --repl
 
 # One-shot prompt
 pi -p "List the .rs files in this directory and summarize them"
@@ -46,6 +49,21 @@ PI_MODEL=claude-opus-4-7   pi -p "..."
 PI_MODEL=gpt-4o            pi -p "..."
 PI_MODEL=gemini-2.0-flash  pi -p "..."
 ```
+
+## TUI (default interactive mode)
+
+`pi` opens a full-screen, codex-style terminal UI in the alternate screen.
+
+| Key | Action |
+|-----|--------|
+| `Enter` | send the prompt / slash command |
+| `Shift+Enter` | insert a newline in the input box |
+| `Esc` | clear the input box (or deny a permission prompt) |
+| `Ctrl+C` | quit |
+| `PgUp` / `PgDn` | scroll the transcript |
+
+Permission prompts appear as a centered dialog: `y` allow, `a` allow for the
+rest of the session, `n` deny.
 
 ## Slash commands (interactive)
 
