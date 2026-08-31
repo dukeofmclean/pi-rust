@@ -44,6 +44,10 @@ struct Cli {
     #[arg(long)]
     resume: Option<String>,
 
+    /// Use the legacy line REPL instead of the full-screen TUI.
+    #[arg(long)]
+    repl: bool,
+
     #[command(subcommand)]
     cmd: Option<Cmd>,
 }
@@ -128,7 +132,11 @@ async fn main() -> anyhow::Result<()> {
                 },
                 None => None,
             };
-            interactive::run_interactive(&app, permission, initial).await
+            if cli.repl {
+                interactive::run_interactive(&app, permission, initial).await
+            } else {
+                tui::run_tui(&app, yolo, initial).await
+            }
         }
     }
 }

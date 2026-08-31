@@ -43,13 +43,15 @@ impl Transcript {
     }
 
     pub fn push_tool_end(&mut self, name: &str, is_error: bool) {
-        self.entries
-            .push(format!("← {} {}", name, if is_error { "error" } else { "ok" }));
+        self.entries.push(format!(
+            "← {} {}",
+            name,
+            if is_error { "error" } else { "ok" }
+        ));
     }
 
     pub fn push_permission_denied(&mut self, name: &str, reason: &str) {
-        self.entries
-            .push(format!("✗ {} denied: {}", name, reason));
+        self.entries.push(format!("✗ {} denied: {}", name, reason));
     }
 
     pub fn push_status(&mut self, text: &str) {
@@ -85,7 +87,6 @@ pub enum Command {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CommandEffect {
     Quit,
-    Reset,
     Status(String),
     Transcript(String),
     Compact,
@@ -172,7 +173,10 @@ pub fn execute_command(cmd: Command, app: &AppConfig, session: &mut Session) -> 
                 for s in list.into_iter().take(20) {
                     let first = s.first_message.replace('\n', " ");
                     let first = truncate(&first, 60);
-                    lines.push(format!("{}  ({} msgs, {})  {}", s.id, s.turns, s.model, first));
+                    lines.push(format!(
+                        "{}  ({} msgs, {})  {}",
+                        s.id, s.turns, s.model, first
+                    ));
                 }
                 CommandEffect::Transcript(lines.join("\n"))
             }
@@ -240,6 +244,46 @@ fn truncate(s: &str, n: usize) -> String {
         let head: String = s.chars().take(n).collect();
         format!("{head}…")
     }
+}
+
+/// Greedy word-wrap each line to `width` display columns.
+///
+/// Words longer than `width` are not broken; they overflow the line rather
+/// than split mid-word. The TUI viewport uses this to auto-follow the bottom
+/// of the transcript.
+pub fn wrap_to_width(text: &str, width: usize) -> Vec<String> {
+    let mut out = Vec::new();
+    if width == 0 {
+        out.extend(text.lines().map(String::from));
+        return out;
+    }
+    for line in text.lines() {
+        if line.is_empty() {
+            out.push(String::new());
+            continue;
+        }
+        let mut current = String::new();
+        let mut current_len = 0usize;
+        for word in line.split(' ') {
+            let word_len = word.chars().count();
+            if current_len == 0 {
+                current.push_str(word);
+                current_len = word_len;
+            } else if current_len + 1 + word_len <= width {
+                current.push(' ');
+                current.push_str(word);
+                current_len += 1 + word_len;
+            } else {
+                out.push(std::mem::take(&mut current));
+                current.push_str(word);
+                current_len = word_len;
+            }
+        }
+        if !current.is_empty() {
+            out.push(current);
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -353,9 +397,15 @@ mod tests {
         assert_eq!(parse_command("/cost"), Some(Command::Cost));
         assert_eq!(parse_command("/sessions"), Some(Command::Sessions));
         assert_eq!(parse_command("/session"), Some(Command::Session));
-        assert_eq!(parse_command("/resume abc"), Some(Command::Resume("abc".into())));
+        assert_eq!(
+            parse_command("/resume abc"),
+            Some(Command::Resume("abc".into()))
+        );
         assert_eq!(parse_command("/compact"), Some(Command::Compact));
-        assert_eq!(parse_command("/bogus"), Some(Command::Unknown("/bogus".into())));
+        assert_eq!(
+            parse_command("/bogus"),
+            Some(Command::Unknown("/bogus".into()))
+        );
         assert_eq!(parse_command("hello"), None);
         assert_eq!(parse_command("   "), None);
     }
@@ -365,7 +415,10 @@ mod tests {
         let dir = temp_dir();
         let app = test_app(dir);
         let mut s = Session::new(&app.model);
-        assert_eq!(execute_command(Command::Quit, &app, &mut s), CommandEffect::Quit);
+        assert_eq!(
+            execute_command(Command::Quit, &app, &mut s),
+            CommandEffect::Quit
+        );
     }
 
     #[test]
@@ -446,7 +499,7 @@ mod tests {
     fn execute_command_resume_loads_session() {
         let dir = temp_dir();
         let app = test_app(dir.clone());
-        let mut original = Session::new(&app.model);
+        let original = Session::new(&app.model);
         let id = original.id.clone();
         crate::session::save(&dir, &original).unwrap();
 
@@ -456,5 +509,18 @@ mod tests {
             other => panic!("unexpected: {other:?}"),
         }
         assert_eq!(s2.id, id);
+    }
+
+    #[test]
+    fn wrap_to_width_wraps_long_lines() {
+        assert_eq!(
+            wrap_to_width("hello world this is a test", 10),
+            vec!["hello", "world this", "is a test"]
+        );
+    }
+
+    #[test]
+    fn wrap_to_width_keeps_empty_lines() {
+        assert_eq!(wrap_to_width("a\n\nbb", 4), vec!["a", "", "bb"]);
     }
 }
