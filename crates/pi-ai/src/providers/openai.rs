@@ -207,8 +207,16 @@ impl Provider for OpenAiProvider {
         let api_key = options
             .api_key
             .clone()
+            .or_else(|| {
+                if model.provider == "openrouter" {
+                    std::env::var("OPENROUTER_API_KEY").ok()
+                } else {
+                    None
+                }
+            })
             .or_else(|| std::env::var("OPENAI_API_KEY").ok())
-            .ok_or_else(|| Error::MissingApiKey("openai".into()))?;
+            .or_else(|| std::env::var("OPENROUTER_API_KEY").ok())
+            .ok_or_else(|| Error::MissingApiKey(model.provider.clone()))?;
         let base_url = options
             .base_url
             .clone()
