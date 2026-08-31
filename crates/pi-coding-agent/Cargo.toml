@@ -32,3 +32,6 @@ futures = { workspace = true }
 dirs = { workspace = true }
 async-trait = { workspace = true }
 toml = { workspace = true }
+ratatui = "0.29.0"
+crossterm = "0.29.0"
+tui-textarea = "0.7.0"
