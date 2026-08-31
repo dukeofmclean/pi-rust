@@ -8,6 +8,7 @@ mod print_mode;
 mod project;
 mod session;
 mod system_prompt;
+mod tui;
 
 use std::sync::Arc;
 
